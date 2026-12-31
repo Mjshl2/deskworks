@@ -1,9 +1,9 @@
 {
   "Deskworks": {
-    "version": "1.1.31",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.31.zip",
-    "size": 765246,
-    "sha256": "03d34fe9dcc64d4f0b7bcfbb194077e8caaf0442e8ab25302aae5c5f248a28c7"
+    "version": "1.1.33",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.33.zip",
+    "size": 767642,
+    "sha256": "63d4334b466d3ec93857c7d40768dcd97a4eeadf0c59ee21c15a8fea4ad105bb"
   },
   "Iconimate": {
     "version": "1.6.16",
@@ -18,9 +18,9 @@
     "sha256": "bc81f6e838e3afb7d06e828146cad830e5aaf787162713cdefacde17bd37a00b"
   },
   "Swell": {
-    "version": "1.9.22",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.22.zip",
-    "size": 17267298,
-    "sha256": "b079eafb6bd8e4b9392d7c14fd244150dcf1cfdfa1bff79ac6a94bcff18b4ae0"
+    "version": "1.9.23",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.23.zip",
+    "size": 17285873,
+    "sha256": "9a0ccead38e61b363512b8bda73c8869e318e0a8c0c3debac14f7901862fe780"
   }
 }
