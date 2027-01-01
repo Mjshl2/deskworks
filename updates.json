@@ -1,26 +1,32 @@
 {
+  "Backdrop": {
+    "version": "1.0.6",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Backdrop-1.0.6.zip",
+    "size": 23040948,
+    "sha256": "ad84fb0776992d3b0902f1281d5a133c8222b9cdb75a5470758065a479d6cf69"
+  },
   "Deskworks": {
-    "version": "1.1.40",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.40.zip",
-    "size": 3208324,
-    "sha256": "499e8e9a6933c08c6fb75f9057add1d28c6793c8a5b1778abe298460c87f2f81"
+    "version": "1.1.51",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.51.zip",
+    "size": 4579589,
+    "sha256": "0f98355b14a7af5109c671b8e4e228f629f36670011badf11f72f7aded62a205"
   },
   "Iconimate": {
-    "version": "1.6.22",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Iconimate-1.6.22.zip",
-    "size": 22169742,
-    "sha256": "2db29dc2fb2ba04054dfefcbc705f919b4de7ce26934f2f0f3df45f4c31aaac6"
+    "version": "1.6.26",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Iconimate-1.6.26.zip",
+    "size": 22170298,
+    "sha256": "0fe217bd3fa865e3cdf066c18c76b9d4ecaccd01d90dec4e2d74953128bf5c66"
   },
   "Repane": {
-    "version": "1.9.31",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.31.zip",
-    "size": 25327579,
-    "sha256": "6343bf48c010b0b6948478a9225a627dd985d54d19773809acd6b76a610c7c4f"
+    "version": "1.9.48",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.48.zip",
+    "size": 23217372,
+    "sha256": "2a8e7d2c610389cff9c5032ee108d5deca176dea21f5aa38cfa06057d83d152c"
   },
   "Swell": {
-    "version": "1.9.50",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.50.zip",
-    "size": 17447524,
-    "sha256": "33574d322c017920d1ef34c4b17772740cecf1573dfeea8a90d4654c82998806"
+    "version": "1.9.62",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.62.zip",
+    "size": 21971608,
+    "sha256": "7281bbd76c0107dc6202c512814c0e1e89c31883fb2487816aeb2ced2f7b164f"
   }
 }
