@@ -6,10 +6,10 @@
     "sha256": "f93d81f691aaf396dd33e64d99188f9feb4eac511c14fa32fba47e5e3db5a938"
   },
   "Deskworks": {
-    "version": "1.1.58",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.58.zip",
-    "size": 4590349,
-    "sha256": "cb1844072736cc64e7c7348335e0ffd6c0a30b6e0290660a05f6153643fa7fef"
+    "version": "1.1.59",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.59.zip",
+    "size": 4591020,
+    "sha256": "08f8edaf64071c6ab308bb7619997f40979e6dc4d4ab98bc35f2ee8e69a9d1d5"
   },
   "Iconimate": {
     "version": "1.6.27",
@@ -18,10 +18,10 @@
     "sha256": "ae1384f6b80dd902f6914a8f11e4409bb0153bf353ac165be974cdae32472607"
   },
   "Repane": {
-    "version": "1.9.58",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.58.zip",
-    "size": 23232233,
-    "sha256": "0d9d91b57865926eec0bc6bcefb6f6c6bebbdf7cec61b679f7e6c2cbba9d12f0"
+    "version": "1.9.59",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.59.zip",
+    "size": 23248945,
+    "sha256": "b4c552ac5b50018c6e0358ca820e94e388fe08d768173acba1604188c840d9ef"
   },
   "Swell": {
     "version": "1.9.65",
