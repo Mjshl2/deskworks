@@ -106,9 +106,10 @@ public final class MainActivity extends Activity implements Page.Host {
 
     @Override public void gone() {
         if (isDestroyed()) return;
+        ready = false;
         root.removeView(page);
         page.destroy();
-        addPage();
+        main.postDelayed(() -> { if (!isDestroyed()) addPage(); }, Page.patience());
     }
 
     @Override protected void onDestroy() {

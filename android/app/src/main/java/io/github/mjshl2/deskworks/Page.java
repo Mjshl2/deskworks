@@ -48,6 +48,17 @@ final class Page extends WebView {
 
     static final Object LATER = new Object();
 
+    private static int falls;
+    private static long fellAt;
+
+    /** How long to wait before trying again after gone(): longer each time, so a page that can't run doesn't wear the phone out. */
+    static long patience() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        falls = now - fellAt < 120_000 ? Math.min(falls + 1, 6) : 0;
+        fellAt = now;
+        return 500L << falls;
+    }
+
     private final Host host;
     private boolean dead;
 

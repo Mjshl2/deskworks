@@ -103,7 +103,7 @@ public final class SceneWallpaper extends WallpaperService {
 
         @Override public void gone() {
             stop();
-            start();
+            main.postDelayed(this::start, Page.patience());
         }
 
         @Override public void onSurfaceDestroyed(SurfaceHolder h) {
