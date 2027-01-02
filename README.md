@@ -14,3 +14,9 @@ Three Windows programs in one install, with one tray icon:
 3. Look for the Deskworks icon next to the clock.
 
 New versions install by themselves. For Windows 10 and 11, 64-bit.
+
+## License
+
+Deskworks is free for personal, non-commercial use. Please don't sell it,
+change it, take it apart, or re-upload it — link people here instead. See
+[LICENSE.txt](LICENSE.txt) for the details.

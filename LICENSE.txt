@@ -1,0 +1,29 @@
+Deskworks — License
+
+Copyright (c) 2027 Mjshl2. All rights reserved.
+
+Deskworks and its parts (Swell, Iconimate, Repane, Backdrop and the Deskworks
+installer), together with their artwork, sounds and other files, are free to
+download and use for personal, non-commercial use on your own computers.
+
+You MAY:
+  - Download and install Deskworks and use it for free.
+  - Keep it installed on as many of your own personal computers as you like.
+
+You MAY NOT, without written permission from the copyright holder:
+  - Sell it, or charge for it, or include it in anything you sell.
+  - Change, translate, reverse-engineer, decompile or take it apart, or make
+    anything based on it.
+  - Copy, share or re-upload it, in whole or in part. Link people to the
+    official page instead: https://github.com/Mjshl2/deskworks
+  - Remove or hide this notice, the name, or the author.
+
+The artwork, sounds and other media are covered by this license too and may
+not be reused on their own.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. THE AUTHOR IS NOT LIABLE FOR ANY CLAIM, DAMAGE OR OTHER LIABILITY
+ARISING FROM THE SOFTWARE OR ITS USE.
+
+To ask about anything this license does not allow, open an issue at
+https://github.com/Mjshl2/deskworks
