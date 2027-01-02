@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+apply from: 'ui.gradle'
+
+android {
+    namespace 'io.github.mjshl2.deskworks'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.mjshl2.deskworks'
+        minSdk 29
+        targetSdk 36
+        versionCode 3
+        versionName '0.3.0'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress += ['webp', 'ogg', 'woff2', 'jpg', 'png'] }
+    buildTypes { release { minifyEnabled false } }
+    lint { abortOnError true }
+}
+
+androidComponents {
+    onVariants(selector().all()) { v -> v.sources.assets.addGeneratedSourceDirectory(tasks.named('swellUi')) { it.outDir } }
+}
