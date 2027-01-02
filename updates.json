@@ -1,9 +1,9 @@
 {
   "Backdrop": {
-    "version": "1.0.13",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Backdrop-1.0.13.zip",
-    "size": 22646458,
-    "sha256": "c3aac5d12483e0bc477a04a290fd534451e1acc77ff22da8cfced38509b220f4"
+    "version": "1.0.14",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Backdrop-1.0.14.zip",
+    "size": 22646610,
+    "sha256": "4002e8db8486f8803823fdf664314d496ebd41b7559efcda2f47d3a8aae0d548"
   },
   "Deskworks": {
     "version": "1.1.59",
