@@ -18,15 +18,15 @@
     "sha256": "0fe217bd3fa865e3cdf066c18c76b9d4ecaccd01d90dec4e2d74953128bf5c66"
   },
   "Repane": {
-    "version": "1.9.55",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.55.zip",
-    "size": 23226771,
-    "sha256": "849c730d3120584214ae0631de3a9ce8ce704687d5c26efbdc58aaea64879d8a"
+    "version": "1.9.56",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.56.zip",
+    "size": 23228327,
+    "sha256": "59b97e99c912d5d864c0b8599e5bcc168c8421ff40b93da9717b02cbaf60da6f"
   },
   "Swell": {
-    "version": "1.9.64",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.64.zip",
-    "size": 21971795,
-    "sha256": "5e1380fd0ca6376e6dd98ea417a12921540b98b75c1a26449cbd12c829762b9c"
+    "version": "1.9.65",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.65.zip",
+    "size": 21972342,
+    "sha256": "405ecce404d7c84a54f6094c38e4234ca5dde8487f26a7095ecdde8fb47bab38"
   }
 }
