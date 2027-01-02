@@ -1,0 +1,13 @@
+'use strict';
+// Stands in for the Windows program behind the page: the same swell.call and swell.on, answered by the Android app.
+const INSET = { t: 0, b: 0 };
+{
+  const H = {}, wait = new Map(), real = window.devicePixelRatio || 1, ready = new Promise(r => addEventListener('load', r)); let n = 0;
+  // phone screens are so fine that drawing every point would only cost battery
+  Object.defineProperty(window, 'devicePixelRatio', { get: () => Math.min(real, 2) });
+  window.swell = {
+    call: async (c, ...a) => { if (c === 'init') await ready; if (!window.Native) return null; return new Promise(r => { const id = ++n; wait.set(id, r); Native.call(id, c, JSON.stringify(a)); }); },
+    on: (c, f) => { (H[c] ||= []).push(f); },
+  };
+  window.fromApp = { reply: (id, v) => { const r = wait.get(id); wait.delete(id); if (r) r(v); }, send: (c, v) => { for (const f of H[c] || []) f(v); } };
+}

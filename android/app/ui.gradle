@@ -1,0 +1,62 @@
+// The scenes, toys and sounds are the Windows program's own. They are taken out of the newest Swell update in this
+// repository while building, so a new Swell release reaches Android with the next build. Only the few lines that
+// talk about Windows are changed. If Swell changes one of those lines the build stops here and says which.
+import groovy.json.JsonSlurper
+
+abstract class SwellUi extends DefaultTask {
+    @InputFile abstract RegularFileProperty getZip()
+    @InputDirectory abstract DirectoryProperty getOwn()
+    @OutputDirectory abstract DirectoryProperty getOutDir()
+    @javax.inject.Inject abstract FileSystemOperations getFs()
+    @javax.inject.Inject abstract ArchiveOperations getArc()
+
+    static final SKIP = ['bar.html', 'bar.js', 'creator.html', 'creator.css', 'creator.js', 'design.js', 'shim.js', 'index.html.orig']
+    static final EDITS = [
+        'index.html': [
+            ['<meta charset="utf-8">', '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'],
+            ['<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="android.css">'],
+            ['<script src="dye.js">', '<script src="bridge.js"></script><script src="dye.js">'],
+            ['<script src="settings.js"></script>', '<script src="settings.js"></script><script src="phone-settings.js"></script>'],
+            ['<script src="app.js"></script>', '<script src="app.js"></script><script src="phone.js"></script>'],
+        ],
+        'app.js': [
+            // pictures come from the app itself, not from a path on a PC
+            ["=> !p ? '' : 'file://' + (p", "=> !p ? '' : (p"],
+            // room for the status bar above and the navigation bar below
+            ['.hidden ? 74 :', '.hidden ? 74 + INSET.t :'],
+            ['+ 12, ft = 62,', '+ 12, ft = 62 + INSET.b,'],
+            [', { name: `Search my files for “${s}”`, sv: \'i-search\', run: () => swell.call(\'search\', \'files\', s) }', ''],
+            ['Right-click any app under All apps to pin it here.', 'Press and hold any app under All apps to pin it here.'],
+            ['Type to search your apps, your files and the web.', 'Type to search your apps and the web.'],
+            ['from the sliders button in the menu.', 'from the sliders button at the bottom.'],
+        ],
+    ]
+
+    @TaskAction void run() {
+        def out = outDir.get().asFile, ui = new File(out, 'ui')
+        fs.delete { delete out }
+        fs.copy {
+            from(arc.zipTree(zip)) { include 'resources/app/ui/**'; eachFile { it.path = it.path - 'resources/app/' }; includeEmptyDirs = false }
+            exclude { SKIP.contains(it.name) }
+            into out
+        }
+        EDITS.each { name, list ->
+            def f = new File(ui, name), t = f.getText('UTF-8')
+            list.each { e ->
+                def n = t.split(java.util.regex.Pattern.quote(e[0]), -1).length - 1
+                if (n != 1) throw new GradleException("Swell's ${name} has changed: expected one place with [${e[0]}], found ${n}. Update EDITS in android/app/ui.gradle.")
+                t = t.replace(e[0], e[1])
+            }
+            f.setText(t, 'UTF-8')
+        }
+        fs.copy { from own; into ui }
+    }
+}
+
+def repo = rootDir.parentFile
+def feed = new JsonSlurper().parse(new File(repo, 'updates.json'))
+tasks.register('swellUi', SwellUi) {
+    zip = new File(repo, 'updates/' + feed.Swell.url.tokenize('/').last())
+    own = file('src/main/assets-src')
+    outDir = layout.buildDirectory.dir('generated/swellUi')
+}

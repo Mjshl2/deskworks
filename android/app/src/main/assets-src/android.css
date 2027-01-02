@@ -1,0 +1,15 @@
+html,body{overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;font-family:"Instrument Sans",Roboto,sans-serif}
+#menu{border-radius:0!important}#menu,#icons{touch-action:none}
+#ui{padding:calc(20px + var(--it,0px)) 18px calc(12px + var(--ib,0px))}
+#listwrap,#pbody{touch-action:pan-y}#empty{pointer-events:none}
+.ic{width:44px;height:44px}.txt{height:44px}.row{min-height:52px}#ctx button{padding:12px 14px}
+#q{font-size:16px;min-width:0}#wx .st{font-size:12.5px}
+/* the sheet leaves the top of the scene in view, so a change can be seen as it is made */
+#panel{left:0!important;right:0;top:auto!important;bottom:0;width:auto;height:62%!important;border-width:1px 0 0;border-radius:20px 20px 0 0;padding-bottom:var(--ib,0px)}
+#tabs{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}#tabs button{flex:none;padding:10px 13px}
+input[type=range]{height:30px;touch-action:pan-y}input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px}
+.btn{padding:11px 16px}
+@media (min-width:700px){#panel{left:auto!important;right:12px;bottom:12px;width:400px;height:min(86%,760px)!important;border-width:1px;border-radius:20px}}
+/* a finger leaves no pointer behind */
+@media (hover:none){.tile:hover .pl{scale:none;filter:none}.tile:active .pl{scale:.94}.ic:hover,.txt:hover,.row:hover{background:none}.ic:active,.txt:active,.row:active{background:var(--chip)}#ctx button:hover{background:none}#ctx button:active{background:#2a3b47}}
+#search,#wx{border-radius:20px}#pbody .btns+p.hint{margin-top:10px}
