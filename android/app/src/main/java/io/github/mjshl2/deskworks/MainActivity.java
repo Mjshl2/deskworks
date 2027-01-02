@@ -1,5 +1,6 @@
 package io.github.mjshl2.deskworks;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.SearchManager;
 import android.app.WallpaperManager;
@@ -158,7 +159,9 @@ public final class MainActivity extends Activity implements Page.Host {
         if (ready) page.send("back", null);
     }
 
+    // only Android 12 and older come here; newer ones use the callback from onCreate
     @SuppressWarnings("deprecation")
+    @SuppressLint("GestureBackNavigation")
     @Override public void onBackPressed() {
         back();
     }
