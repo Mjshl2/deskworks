@@ -1,32 +1,32 @@
 {
   "Backdrop": {
-    "version": "1.0.15",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Backdrop-1.0.15.zip",
-    "size": 22657055,
-    "sha256": "45dc19bd6b1f6922026ceaa6f17482b16404f4732dae617e97f4875c33c4d999"
+    "version": "1.0.16",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Backdrop-1.0.16.zip",
+    "size": 22694397,
+    "sha256": "76f92471f67090d241de644c88893d4c514608142bad6193d4f8697ff6765146"
   },
   "Deskworks": {
-    "version": "1.1.60",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.60.zip",
-    "size": 4627840,
-    "sha256": "be05be63650c445ffd0fb7303087792aee331084d727284947713e94ab2a4b21"
+    "version": "1.1.61",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.61.zip",
+    "size": 4774281,
+    "sha256": "9b28056bc2bd77594a54d535a01220db117ea4fe7876c0d406a13ee0b776a01b"
   },
   "Iconimate": {
-    "version": "1.6.27",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Iconimate-1.6.27.zip",
-    "size": 22171180,
-    "sha256": "ae1384f6b80dd902f6914a8f11e4409bb0153bf353ac165be974cdae32472607"
+    "version": "1.6.28",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Iconimate-1.6.28.zip",
+    "size": 22171212,
+    "sha256": "23496e7e157139bc11aa469378ccef94686a0dae1d939b833be68da4d6779fb8"
   },
   "Repane": {
-    "version": "1.9.63",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.63.zip",
-    "size": 23276427,
-    "sha256": "afe95116549fea8df0b291fa35cef0d7a3c67ec0c4fa6ad428f7133741e7186b"
+    "version": "1.9.64",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Repane-1.9.64.zip",
+    "size": 23317921,
+    "sha256": "257845db228952c0a4af336493e26745c7488fcee82c9f9d13f88de09383b156"
   },
   "Swell": {
-    "version": "1.9.66",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.66.zip",
-    "size": 21975284,
-    "sha256": "0db81851beac17138638bfca6095a4657c4617ba11c9750a8eb98e2e3aa755d1"
+    "version": "1.9.67",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Swell-1.9.67.zip",
+    "size": 21982309,
+    "sha256": "f45a1465ec621315ecbfe55e203f5297b08ab650a3eaf82c4ad5ba02e3704bbb"
   }
 }
