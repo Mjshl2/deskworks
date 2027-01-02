@@ -1,15 +1,15 @@
 {
   "Backdrop": {
-    "version": "1.0.10",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Backdrop-1.0.10.zip",
-    "size": 22624896,
-    "sha256": "080099fba017842e57a79e92f50a047a44c71fb731f26cb7f772a0c13e786397"
+    "version": "1.0.11",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Backdrop-1.0.11.zip",
+    "size": 22624969,
+    "sha256": "04e49b91d20585e6d567b733b51468eaa1fb8b5950be751eab54480ee4105964"
   },
   "Deskworks": {
-    "version": "1.1.54",
-    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.54.zip",
-    "size": 4588980,
-    "sha256": "1af8013b23947b3bbc822e70d6d51ca0b6a8b2cf5936de3443517012b8a2359d"
+    "version": "1.1.55",
+    "url": "https://github.com/Mjshl2/deskworks/raw/main/updates/Deskworks-1.1.55.zip",
+    "size": 4589377,
+    "sha256": "6668a63db23fda9e284a5cbb54a0e5a9f80b34af872a95860a29730cb1e7f24d"
   },
   "Iconimate": {
     "version": "1.6.27",
