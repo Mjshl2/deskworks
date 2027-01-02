@@ -51,7 +51,7 @@ addEventListener('pointermove', e => {
 });
 const lift = e => {
   mouse.x = mouse.y = toys.mx = toys.my = -999; if (scene) scene.wetMouse = null; if (!G || e.pointerId !== G.id) return; const g = G, t = g.t, up = e.type === 'pointerup'; stopHold(); G = null;
-  if (g.mode === 'drag') { t.drag = false; t.e.classList.remove('drag'); if (aim) aim.e.classList.remove('aim'); aim = null; const o = up && joins(t); if (o) { eat = performance.now(); join(t, o); } else drop(t, local(e)); return; }
+  if (g.mode === 'drag') { t.drag = false; t.e.classList.remove('drag'); const o = aim; if (aim) aim.e.classList.remove('aim'); aim = null; /* decided while the finger was still down */ if (o) { eat = performance.now(); join(t, o); } else drop(t, local(e)); return; }
   if (g.mode === 'scroll') { const dy = e.clientY - g.y, dx = Math.abs(e.clientX - g.x); if (up && dy < -80 && -dy > dx * 1.5 && g.s >= scrollMax - 1) { show('all'); return; } if (up && dy > 80 && dy > dx * 1.5 && g.s <= 0) { openSearch(); return; } if (performance.now() - g.at < 60) fling = clamp(g.v, -3200, 3200); return; }
   // the tap that follows would land on whatever has just opened under the finger
   if (t && up && !g.held) { eat = performance.now(); launch(t.a); }
@@ -61,7 +61,7 @@ addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
 addEventListener('click', e => { if (eat && !ctx.contains(e.target) && performance.now() - eat < 5000) { e.preventDefault(); e.stopPropagation(); } eat = 0; }, true);
 addEventListener('pointerdown', () => { eat = 0; }, true);
 addEventListener('contextmenu', e => { if (e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true);
-{ const was = moveIcons; moveIcons = dt => { if (fling) { scroll = clamp(scroll + fling * dt, 0, scrollMax); fling *= Math.exp(-dt * 3.2); if (Math.abs(fling) < 12) fling = 0; } const p = S.push; if (G && G.mode === 'drag') S.push = 0; /* the others hold still to be dropped on */ const r = was(dt); S.push = p; return r; }; }
+{ const was = moveIcons; moveIcons = dt => { if (fling) { scroll = clamp(scroll + fling * dt, 0, scrollMax); fling *= Math.exp(-dt * 3.2); if (Math.abs(fling) < 12) fling = 0; } const p = S.push, s = S.sway; if (G && G.mode === 'drag') { S.push = 0; S.sway = false; } /* the others hold still in their places to be dropped on */ const r = was(dt); S.push = p; S.sway = s; return r; }; }
 function drop(t, c) {
   const col = clamp(Math.floor((c.x - grid.x0 + grid.gx / 2) / (grid.tw + grid.gx)), 0, grid.cols - 1), row = Math.max(0, Math.floor((c.y + scroll - grid.top - 4) / (grid.th + S.gapY))), to = Math.min(tiles.length - 1, row * grid.cols + col);
   if (S.motion !== 'drift' || !S.sway) { tiles.splice(tiles.indexOf(t), 1); tiles.splice(to, 0, t); const on = new Set(tiles.map(x => x.pin.id)); st.pins = [...tiles.map(x => x.pin), ...st.pins.filter(x => !on.has(x.id))]; homes(); save(); }

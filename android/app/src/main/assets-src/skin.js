@@ -43,6 +43,10 @@ function newFolder(first, ids) { // takes the place of the icon it grew from
 function outOfFolder(p, id) { p.dir = p.dir.filter(x => x !== id); const i = st.pins.indexOf(p); if (!st.pins.some(x => x.id === id)) st.pins.splice(i + 1, 0, { id }); if (!p.dir.length) { st.pins.splice(i, 1); closeFolder(); } else if (openDir === p) showFolder(p); pinsNow(); }
 { const was = launch; launch = (a, ...r) => { if (!isDir(a)) return was(a, ...r); const p = (st.pins || []).find(x => x.id === a.id); if (p) showFolder(p); }; }
 // one icon let go on top of another
-function joins(t) { const cx = t.x + t.w / 2, cy = t.y + S.iconSize / 2; if (isDir(t.pin)) return null; return tiles.find(o => o !== t && Math.hypot(o.x + o.w / 2 - cx, o.y + S.iconSize / 2 - cy) < S.iconSize * .62) || null; }
+// Aimed with the finger or with the icon itself, whichever is nearer, at where the other icon belongs; once aimed it holds on a little longer.
+function joins(t) {
+  if (isDir(t.pin)) return null; const R = S.iconSize * .7, half = o => (S.iconSize + (o.pad || 0)) / 2, P = [[t.x + t.w / 2, t.y + half(t)], [mouse.x, mouse.y]]; let best = null, far = 1e9;
+  for (const o of tiles) { if (o === t) continue; for (const [x, y] of P) { const d = Math.hypot(o.hx + o.w / 2 - x, o.hy - scroll + half(o) - y) / (o === aim ? 1.4 : 1); if (d < R && d < far) { far = d; best = o; } } } return best;
+}
 function join(t, o) { if (isDir(o.pin)) intoFolder(o.pin, [t.pin.id]); else showFolder(newFolder(o.pin, [o.pin.id, t.pin.id])); }
 function folderMenu(e, a) { const L = st.pins.filter(isDir), pin = st.pins.find(p => p.id === a.id); popup(e, [['New folder', () => showFolder(newFolder(pin, [a.id]))], ...L.slice(0, 8).map(p => [p.name, () => { intoFolder(p, [a.id]); toast(`${a.name} is in ${p.name}.`); }])]); }
