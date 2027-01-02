@@ -89,7 +89,30 @@ itemMenu = (e, a, t) => {
   const box = $('#places'); box.textContent = ''; for (const [k, t, i] of [['phone', 'Phone', 'i-phone'], ['messages', 'Messages', 'i-chat'], ['camera', 'Camera', 'i-cam'], ['settings', 'Android settings', 'i-cog']]) box.append(el('button', { className: 'ic', title: t, 'aria-label': t, onclick: () => swell.call('place', k) }, svg(i)));
   $('#power').remove();
 }
-{ const was = renderPanel; renderPanel = () => { was(); if (tab !== 'Phone') return; $('#pbody').prepend(el('h2', { textContent: 'Use Deskworks as' }), el('div', { className: 'btns' }, el('button', { className: 'btn', textContent: 'Home screen', onclick: () => swell.call('home') }), el('button', { className: 'btn', textContent: 'Live wallpaper', onclick: () => swell.call('wallpaper') })), el('p', { className: 'hint', textContent: 'The live wallpaper shows the same scene and toys behind any home screen.' })); }; }
+// ---------- set up: is this the home screen, is it the wallpaper, do the phone's colors match ----------
+let SET = null, later = false;
+const ask = el('button', { id: 'ask', hidden: true }, el('b', { textContent: "Deskworks isn't your home screen yet" }), el('span', { textContent: 'Tap here to set it up' }));
+skin(ask); menu.append(ask); ask.onclick = () => { tab = 'Set up'; openPanel(true); };
+const askShow = () => { ask.hidden = !SET || SET.home || later || panelOpen || view !== 'pins'; };
+swell.on('open', m => { if (m.setup) { SET = m.setup; if (SET.wall) st.still = false; } if (SET && !SET.home && !st.setupV) { st.setupV = 1; save(); tab = 'Set up'; openPanel(true); } else if (panelOpen) renderPanel(); askShow(); });
+{ const a = openPanel; openPanel = v => { a(v); askShow(); }; const b = show; show = v => { b(v); askShow(); }; }
+// the clear looks let the wallpaper through; when that is this very look, there would be two waters
+{ const was = eff; eff = () => { const E = was(); return E.scene === 'none' && (st.still || SET && SET.wall) ? { ...E, opacity: Math.max(E.opacity, .96) } : E; }; }
+// a picture of the look as it is now, without the icons
+function still() {
+  const E0 = scene.held || S, E = E0.scene === 'none' ? { ...E0, opacity: Math.max(E0.opacity, .96) } : E0, W = Math.min(1440, Math.round(geo.w * Math.min(3, realDpr))), H = Math.round(W * geo.h / geo.w), c = el('canvas', { width: W, height: H }), g = c.getContext('2d');
+  scene.resize(geo.w, geo.h, 1); scene.draw(.001, E, env); g.fillStyle = S.tint; g.fillRect(0, 0, W, H); g.drawImage(scene.cv, 0, 0, W, H); g.drawImage(toys.cv, 0, 0, W, H); if (!tideCv.hidden) { const h = tide.H / geo.h * H; g.drawImage(tideCv, 0, H - h, W, h); } layout(); return c.toDataURL('image/jpeg', .92);
+}
+function setupTab(b) {
+  const s = SET || {}, step = (ok, t, d, ...x) => el('div', { className: 'step' + (ok ? ' ok' : '') }, el('b', { textContent: t }), el('p', { className: 'hint', textContent: d }), el('div', { className: 'btns' }, ...x)), btn = (t, f) => el('button', { className: 'btn', textContent: t, onclick: f }), call = k => () => swell.call(k);
+  const L = [step(s.home, s.home ? 'Deskworks is your home screen' : 'Make Deskworks your home screen', s.home ? 'The Home button brings you here.' : 'Android shows a list. Choose Deskworks there, then tap Set as default.', ...(s.home ? [] : [btn('Choose home screen', call('home')), btn('Open in Settings', call('homesettings'))])),
+    step(s.wall, s.wall ? 'The live wallpaper is on' : 'Live wallpaper', s.wall ? 'It follows the look you pick here.' : 'The same scene behind your lock screen and any other home screen.', ...(s.wall ? [] : [btn('Set live wallpaper', call('wallpaper'))]))];
+  const match = btn('Use this look as the wallpaper picture', async () => { match.textContent = 'Setting the picture'; const ok = await swell.call('picture', still()); match.textContent = ok ? 'Picture set' : "That didn't work. Try again"; if (ok && SET) { st.still = true; save(); SET.wall = false; setTimeout(renderPanel, 1500); } });
+  if (s.colors) L.push(s.samsung ? step(false, 'Match the colors of the phone', 'Samsung takes its colors from a wallpaper picture, not from a live wallpaper. So first set this look as the picture; it takes the place of the live wallpaper and the lock screen picture. Then in Settings open Wallpaper and style, Color palette, switch it on, choose one under Wallpaper colors and tap Apply. Do both again after changing the look.', match, btn('Open Settings', call('settings')))
+    : step(s.wall, 'Match the colors of the phone', s.wall ? "Quick settings, menus and many apps take their colors from the look. If they don't, choose Wallpaper colors in the phone's Wallpaper & style settings." : 'With the live wallpaper on, quick settings, menus and many apps take their colors from the look.'));
+  b.prepend(...L);
+}
+{ const was = renderPanel; renderPanel = () => { was(); if (tab === 'Set up') setupTab($('#pbody')); }; }
 
 // ---------- Back and Home ----------
 swell.on('back', () => { if (!ctx.hidden) ctx.hidden = true; else if (!folder.hidden) closeFolder(); else if (panelOpen) openPanel(false); else if (view !== 'pins') { q.value = ''; find(false); q.blur(); show('pins'); } });

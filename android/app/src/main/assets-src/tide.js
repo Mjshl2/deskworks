@@ -8,6 +8,8 @@ function tideColors(E, col) { const C = col || { shallow: hex(E.shallow), deep: 
 function wave(scene, front, x, y, s = 1) {
   const w = scene.water, d = y - (scene.H - w.height(clamp(x, 0, scene.W))), near = Math.abs(d) < 60; w.poke(x, (near ? -420 : -460 * Math.exp(-Math.abs(d) / 600)) * s, near ? 30 : 84); if (near) front.burst(x, 22 * s, 260); if (d > -20) scene.ripple(x, scene.H - y, s);
 }
+// what the phone's own theme is made from: three colors that stay put as long as the look does
+function seeds(S) { const E = withHol(S); if (E.party) return ['#ff5e9e', '#6a4fd0', '#ffd84d']; if (E.scene === 'waves') return [E.c1, E.c2, E.c3]; if (E.water || holiday(S)) return [E.shallow, E.deep, E.accent]; return [E.accent, '#' + hex(E.accent).map(v => Math.round(v * 110).toString(16).padStart(2, '0')).join(''), E.accent]; }
 const ink = (c, a) => `rgba(${c.map(v => Math.round(clamp(v, 0, 1) * 255))},${a})`;
 class Tide {
   constructor(cv) { this.cv = cv; this.c = cv.getContext('2d'); this.w = phoneWaves(new Water()); this.a = 0; }

@@ -5,7 +5,7 @@ const $ = s => document.querySelector(s);
 function take(m) {
   const own = (m.state || {}).S || {}; S = { ...DEF }; for (const k in DEF) if (typeof own[k] === typeof DEF[k]) S[k] = own[k];
   S.sound = false; if (S.scene === 'none') S.opacity = Math.max(S.opacity, .96); // there is nothing behind a wallpaper to look through to
-  wx = m.wx && m.wx.zip === S.zip ? m.wx : null; weatherGoal();
+  swell.call('colors', seeds(S).join()); wx = m.wx && m.wx.zip === S.zip ? m.wx : null; weatherGoal();
   if (S.picture && S.picture !== pic) { pic = S.picture; const i = new Image(); i.onload = () => scene.setPic(i); i.src = pic; }
   fit();
 }

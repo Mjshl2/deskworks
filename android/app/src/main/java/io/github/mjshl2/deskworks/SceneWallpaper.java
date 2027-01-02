@@ -1,7 +1,9 @@
 package io.github.mjshl2.deskworks;
 
 import android.app.Presentation;
+import android.app.WallpaperColors;
 import android.app.WallpaperManager;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.hardware.display.DisplayManager;
@@ -158,9 +160,33 @@ public final class SceneWallpaper extends WallpaperService {
 
         @Override public Object answer(int id, String what, JSONArray a) {
             if (what.equals("init")) return read();
+            if (what.equals("colors")) {
+                String c = a.optString(0);
+                main.removeCallbacks(tellColors);
+                if (c.equals(prefs().getString("colors", ""))) return null;
+                prefs().edit().putString("colors", c).apply();
+                // every open app is drawn again when these change, so wait until the choosing is over
+                main.postDelayed(tellColors, 1200);
+            }
             if (what.equals("ready")) main.post(() -> { ready = true; show(); });
             if (what.equals("lost")) main.post(() -> { if (page != null) { ready = false; page.reload(); } });
             return null;
+        }
+
+        private final Runnable tellColors = this::notifyColorsChanged;
+
+        private SharedPreferences prefs() {
+            return getSharedPreferences("app", MODE_PRIVATE);
+        }
+
+        /** The colors of the look. From Android 12 on the phone makes its own menus, quick settings and app accents from them. */
+        @Override public WallpaperColors onComputeColors() {
+            String[] c = prefs().getString("colors", "#4fd0dc,#0a4f78,#8fe3f5").split(",");
+            try {
+                return new WallpaperColors(Color.valueOf(Color.parseColor(c[0])), Color.valueOf(Color.parseColor(c[1])), Color.valueOf(Color.parseColor(c[2])));
+            } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+                return null;
+            }
         }
 
         /** what: "tap" where a finger comes down, "stir" where it goes from there. In the phone's own pixels. */

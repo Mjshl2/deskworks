@@ -2,6 +2,7 @@ package io.github.mjshl2.deskworks;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.MutableContextWrapper;
 import android.graphics.Color;
 import android.net.Uri;
 import android.util.Log;
@@ -59,12 +60,13 @@ final class Page extends WebView {
         return 500L << falls;
     }
 
-    private final Host host;
+    private volatile Host host;
     private boolean dead;
+    boolean ready; // the page has started and listens
 
     @SuppressLint({"SetJavaScriptEnabled", "JavascriptInterface"})
     Page(Context c, String page, Host host) {
-        super(c);
+        super(new MutableContextWrapper(c));
         this.host = host;
         setBackgroundColor(Color.TRANSPARENT);
         setOverScrollMode(OVER_SCROLL_NEVER);
@@ -86,6 +88,12 @@ final class Page extends WebView {
             }
         });
         loadUrl("https://" + HOST + "/ui/" + page);
+    }
+
+    /** Android starts every app's screens afresh when the phone's colors change. The page moves over to the new one instead of loading again. */
+    void move(Context c, Host h) {
+        ((MutableContextWrapper) getContext()).setBaseContext(c);
+        host = h;
     }
 
     void send(String what, Object value) {

@@ -3,6 +3,7 @@ package io.github.mjshl2.deskworks;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.SearchManager;
+import android.app.WallpaperInfo;
 import android.app.WallpaperManager;
 import android.app.role.RoleManager;
 import android.content.ActivityNotFoundException;
@@ -11,18 +12,23 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -49,7 +55,7 @@ public final class MainActivity extends Activity implements Page.Host {
     private final Handler main = new Handler(Looper.getMainLooper());
     private FrameLayout root;
     private Page page;
-    private boolean ready, front;
+    private boolean front;
     private int top, bottom;
     private int asked; // which request of the page a picker is answering
     private String exporting;
@@ -63,7 +69,7 @@ public final class MainActivity extends Activity implements Page.Host {
     };
     private final Runnable tellApps = () -> new Thread(() -> {
         JSONArray a = Apps.list(this);
-        main.post(() -> { if (page != null && ready) page.send("apps", a); });
+        main.post(() -> { if (page != null && page.ready) page.send("apps", a); });
     }).start();
     private final Runnable weather = new Runnable() {
         @Override public void run() {
@@ -97,18 +103,21 @@ public final class MainActivity extends Activity implements Page.Host {
         f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         registerReceiver(packages, f);
-        if (b == null) firstStart();
     }
 
     private void addPage() {
-        ready = false;
-        page = new Page(this, "index.html", this);
+        Object kept = getLastNonConfigurationInstance();
+        if (kept instanceof Page && page == null) {
+            page = (Page) kept;
+            page.move(this, this);
+        } else {
+            page = new Page(this, "index.html", this);
+        }
         root.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     @Override public void gone() {
         if (isDestroyed()) return;
-        ready = false;
         root.removeView(page);
         page.destroy();
         main.postDelayed(() -> { if (!isDestroyed()) addPage(); }, Page.patience());
@@ -119,8 +128,12 @@ public final class MainActivity extends Activity implements Page.Host {
         main.removeCallbacksAndMessages(null);
         SceneWallpaper.covered(false);
         root.removeView(page);
-        page.destroy();
+        if (!isChangingConfigurations()) page.destroy();
         super.onDestroy();
+    }
+
+    @Override public Object onRetainNonConfigurationInstance() {
+        return page;
     }
 
     @Override protected void onResume() {
@@ -128,7 +141,7 @@ public final class MainActivity extends Activity implements Page.Host {
         front = true;
         page.onResume();
         cover();
-        if (ready) open();
+        if (page.ready) open();
         main.removeCallbacks(weather);
         main.post(weather);
     }
@@ -154,12 +167,12 @@ public final class MainActivity extends Activity implements Page.Host {
     /** Home was pressed while this already is the home screen. */
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (ready && Intent.ACTION_MAIN.equals(i.getAction())) page.send("home", null);
+        if (page.ready && Intent.ACTION_MAIN.equals(i.getAction())) page.send("home", null);
     }
 
     // a home screen has nowhere to go back to
     private void back() {
-        if (ready) page.send("back", null);
+        if (page.ready) page.send("back", null);
     }
 
     // only Android 12 and older come here; newer ones use the callback from onCreate
@@ -187,7 +200,7 @@ public final class MainActivity extends Activity implements Page.Host {
             JSONObject s = Store.read(this, "settings.json");
             JSONObject m = new JSONObject();
             try {
-                m.put("edge", "bottom").put("center", true).put("hz", 60).put("keep", kept).put("view", s != null && s.optBoolean("seen") ? JSONObject.NULL : "settings");
+                m.put("edge", "bottom").put("center", true).put("hz", 60).put("setup", setup()).put("keep", kept).put("view", s != null && s.optBoolean("seen") ? JSONObject.NULL : "settings");
             } catch (JSONException ignored) {
                 return;
             }
@@ -209,7 +222,7 @@ public final class MainActivity extends Activity implements Page.Host {
                 JSONObject m = Weather.update(this, force);
                 if (m == null) return;
                 main.post(() -> {
-                    if (page != null && ready) page.send("weather", m);
+                    if (page != null && page.ready) page.send("weather", m);
                     SceneWallpaper.changed();
                 });
             } catch (JSONException ignored) {
@@ -230,7 +243,7 @@ public final class MainActivity extends Activity implements Page.Host {
             }
             case "ready":
                 main.post(() -> {
-                    ready = true;
+                    page.ready = true;
                     tellInsets();
                     if (front) open();
                 });
@@ -270,8 +283,19 @@ public final class MainActivity extends Activity implements Page.Host {
             case "home":
                 main.post(this::askHome);
                 return null;
+            case "homesettings":
+                main.post(this::homeSettings);
+                return null;
+            case "picture":
+                return picture(a.getString(0));
+            case "settings":
+                go(new Intent(Settings.ACTION_SETTINGS), "Settings");
+                return null;
             case "wallpaper":
-                main.post(() -> askWallpaper(this));
+                main.post(() -> {
+                    returning = true;
+                    askWallpaper(this);
+                });
                 return null;
             case "wallpapers":
                 go(Intent.createChooser(new Intent(Intent.ACTION_SET_WALLPAPER), null), "Wallpapers");
@@ -348,19 +372,33 @@ public final class MainActivity extends Activity implements Page.Host {
         }
     }
 
-    private boolean setup; // the questions of the first start are being asked
+    private long askedAt;
 
-    /** Android lets nobody become the home screen or the wallpaper unasked. So the first start asks for both, once; after that they stay, also over a restart. */
-    private void firstStart() {
-        SharedPreferences p = getSharedPreferences("app", MODE_PRIVATE);
-        if (p.getBoolean("asked", false)) return;
-        p.edit().putBoolean("asked", true).apply();
+    private boolean isHome() {
         RoleManager r = getSystemService(RoleManager.class);
-        if (r != null && r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) {
-            setup = true;
-            go(0, ROLE, r.createRequestRoleIntent(RoleManager.ROLE_HOME));
-        } else {
-            askWallpaper(this);
+        if (r != null && r.isRoleAvailable(RoleManager.ROLE_HOME)) return r.isRoleHeld(RoleManager.ROLE_HOME);
+        ResolveInfo h = getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+        return h != null && getPackageName().equals(h.activityInfo.packageName);
+    }
+
+    /** What the page shows under Set up: what is Deskworks already, and what is not. */
+    private JSONObject setup() throws JSONException {
+        WallpaperInfo w = WallpaperManager.getInstance(this).getWallpaperInfo();
+        return new JSONObject().put("home", isHome()).put("wall", w != null && getPackageName().equals(w.getPackageName())).put("samsung", "samsung".equalsIgnoreCase(Build.MANUFACTURER)).put("colors", Build.VERSION.SDK_INT >= 31);
+    }
+
+    /** A still of the look as the phone's own wallpaper, for phones that take their colors only from a picture. */
+    private Object picture(String jpg) {
+        byte[] b = Base64.decode(jpg.substring(jpg.indexOf(',') + 1), Base64.DEFAULT);
+        Bitmap m = BitmapFactory.decodeByteArray(b, 0, b.length);
+        if (m == null) return false;
+        try {
+            WallpaperManager.getInstance(this).setBitmap(m, null, true, WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        } finally {
+            m.recycle();
         }
     }
 
@@ -380,8 +418,21 @@ public final class MainActivity extends Activity implements Page.Host {
 
     private void askHome() {
         RoleManager r = getSystemService(RoleManager.class);
-        if (r != null && r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) go(0, ROLE, r.createRequestRoleIntent(RoleManager.ROLE_HOME));
-        else go(new Intent(Settings.ACTION_HOME_SETTINGS), "Home settings");
+        if (r != null && r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) {
+            askedAt = SystemClock.elapsedRealtime();
+            go(0, ROLE, r.createRequestRoleIntent(RoleManager.ROLE_HOME));
+        } else {
+            homeSettings();
+        }
+    }
+
+    private void homeSettings() {
+        returning = true;
+        try {
+            startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+        } catch (ActivityNotFoundException | SecurityException e) {
+            go(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS), "Settings");
+        }
     }
 
     @Override protected void onActivityResult(int code, int result, Intent i) {
@@ -390,8 +441,8 @@ public final class MainActivity extends Activity implements Page.Host {
         Uri u = result == RESULT_OK && i != null ? i.getData() : null;
         int id = asked;
         if (code == ROLE) {
-            if (setup) askWallpaper(this);
-            setup = false;
+            // Android closes its question at once when it was turned down before; the same choice is in Settings
+            if (!isHome() && SystemClock.elapsedRealtime() - askedAt < 900) homeSettings();
             return;
         }
         new Thread(() -> {
