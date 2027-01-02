@@ -6,7 +6,9 @@ const INSET = { t: 0, b: 0 };
   // phone screens are so fine that drawing every point would only cost battery
   Object.defineProperty(window, 'devicePixelRatio', { get: () => Math.min(real, 2) });
   window.swell = {
-    call: async (c, ...a) => { if (c === 'init') await ready; if (!window.Native) return null; return new Promise(r => { const id = ++n; wait.set(id, r); Native.call(id, c, JSON.stringify(a)); }); },
+    call: async (c, ...a) => { if (c === 'init') await ready; if (!window.Native) return null; const v = await new Promise(r => { const id = ++n; wait.set(id, r); Native.call(id, c, JSON.stringify(a)); });
+      if (c === 'init' && v && v.state && v.state.phoneV !== 2) { v.state.phoneV = 2; const s = v.state.S; if (s && s.level > 82 && s.level < 100) s.level = 80; } // 0.1 hid the surface behind the search box
+      return v; },
     on: (c, f) => { (H[c] ||= []).push(f); },
   };
   window.fromApp = { reply: (id, v) => { const r = wait.get(id); wait.delete(id); if (r) r(v); }, send: (c, v) => { for (const f of H[c] || []) f(v); } };

@@ -3,19 +3,28 @@
 LIKE.splice(0, LIKE.length, 'Phone', 'Messages', 'Chrome', 'Camera', 'Photos', 'Gallery', 'Gmail', 'Maps', 'YouTube', 'Play Store', 'Calendar', 'Clock', 'Calculator', 'Contacts', 'Settings', 'WhatsApp', 'Spotify', 'Claude');
 
 // ---------- layout ----------
+const tideCv = el('canvas', { id: 'tide' }); menu.insertBefore(tideCv, $('#ui')); const tide = new Tide(tideCv); let tideKey = '';
+const tideFit = () => { const k = innerWidth + '/' + (INSET.kb ? 0 : INSET.b); if (k === tideKey) return; tideKey = k; tide.resize(innerWidth, 60 + (INSET.kb ? 0 : INSET.b)); };
+addEventListener('pointerdown', e => { if (!folder.contains(e.target) && !panel.contains(e.target)) tide.touch(e.clientX, innerHeight - e.clientY); kick = Math.max(kick, 1); });
 let soft = Math.min(1, Math.max(.5, +localStorage.soft || 1)); // how much softer than asked this phone needs it
 layout = function () {
   const w = innerWidth, h = innerHeight; if (!w || !h || !scene) return; geo = { x: 0, y: 0, w, h }; Object.assign(menu.style, { left: 0, top: 0, width: w + 'px', height: h + 'px' });
-  scene.resize(w, h, S.res * soft); front.resize(w, h); toys.resize(w, h); ifx.resize(w, h); homes();
+  scene.resize(w, h, S.res * soft); front.resize(w, h); toys.resize(w, h); ifx.resize(w, h); tideFit(); homes();
 };
-swell.on('insets', m => { INSET.t = m.t; INSET.b = m.b; const r = document.documentElement.style; r.setProperty('--it', m.t + 'px'); r.setProperty('--ib', m.b + 'px'); if (tiles.length) homes(); });
+swell.on('insets', m => { INSET.t = m.t; INSET.b = m.b; INSET.kb = m.b > 140; tideFit(); const r = document.documentElement.style; r.setProperty('--it', m.t + 'px'); r.setProperty('--ib', m.b + 'px'); if (tiles.length) homes(); });
 // Leaving for another app needs no goodbye: Android has its own
 { const was = animate; animate = show => { if (show) was(true); }; }
 // a scene this phone can't keep up with is drawn with fewer points
 {
   const was = tick; let n = 0, t0 = 0;
-  tick = dt => { was(dt); const t = performance.now(); if (!opened || t - openT < 4000 || !scene.drawnOK || scene.waiting) { n = 0; return; } if (!n++) { t0 = t; return; } if (n > 60) { const ms = (t - t0) / 60; n = 0; if (ms > (S.fps === '30' ? 48 : 40) && ms < 400 && soft > .5) { soft = Math.max(.5, soft * .85); localStorage.soft = soft; layout(); } } };
+  tick = dt => { if (!scene.water.fit) { scene.water.fit = 1; phoneWaves(scene.water); } RS = S.ripSize; was(dt); tide.draw(holMode.pause ? 0 : dt, scene.held || S, scene.col); drawSkins(dt); const t = performance.now(); if (!opened || t - openT < 4000 || !scene.drawnOK || scene.waiting) { n = 0; return; } if (!n++) { t0 = t; return; } if (n > 60) { const ms = (t - t0) / 60; n = 0; if (ms > (S.fps === '30' ? 48 : 40) && ms < 400 && soft > .5) { soft = Math.max(.5, soft * .85); localStorage.soft = soft; layout(); } } };
 }
+
+// ---------- touching the water ----------
+splash = (x, y, s) => { if (S.water) wave(scene, front, x, y, s); else if (s > .45) scene.ripple(x, geo.h - y, s); };
+// an icon is in the water too: tapping one makes a wave around it
+addEventListener('pointerdown', e => { if (S.ripples && (!S.water || S.mouseWater) && e.target.closest('.tile')) splash(e.clientX, e.clientY, .8); });
+{ let lx = 0, ly = 0; addEventListener('pointermove', e => { if (!e.buttons || !opened || !S.ripples || Math.hypot(e.clientX - lx, e.clientY - ly) < 34 || !e.target.closest('#menu')) return; lx = e.clientX; ly = e.clientY; tide.touch(lx, innerHeight - ly, .4); if (S.water && S.mouseWater) wave(scene, front, lx, ly, .2); }); }
 
 // ---------- the keyboard only comes when it is asked for ----------
 { const f = q.focus.bind(q); let ask = false; q.focus = () => { if (ask) f(); }; window.openSearch = () => { ask = true; find(true); show('search'); q.focus(); ask = false; swell.call('keyboard'); }; }
@@ -23,34 +32,36 @@ q.setAttribute('enterkeyhint', 'go'); q.setAttribute('autocapitalize', 'off');
 q.addEventListener('blur', () => { if (!q.value && view === 'search') { find(false); show('pins'); } });
 
 // ---------- fingers ----------
-let G = null, fling = 0, eat = 0;
+let aim = null, G = null, fling = 0, eat = 0;
 const stopHold = () => { if (G) clearTimeout(G.hold); };
 const holdOn = (e, f) => { stopHold(); G.hold = setTimeout(() => { if (!G || G.mode) return; G.held = true; eat = performance.now(); swell.call('buzz'); f(e); }, 430); };
 startDrag = (e, t) => { if (e.button || !e.isPrimary) return; G = { id: e.pointerId, t, x: e.clientX, y: e.clientY, s: scroll, at: performance.now(), ly: e.clientY, v: 0 }; fling = 0; try { t.e.setPointerCapture(e.pointerId); } catch {} holdOn(e, e => itemMenu(e, t.a, t)); };
 addEventListener('pointerdown', e => {
   if (!e.isPrimary || ctx.contains(e.target) || panel.contains(e.target)) return; if (G && G.id === e.pointerId && G.t) return; fling = 0;
-  const r = e.target.closest('.row'); if (r) { G = { id: e.pointerId, row: r, x: e.clientX, y: e.clientY }; holdOn(e, e => { if (r.oncontextmenu) r.oncontextmenu(new MouseEvent('contextmenu', { clientX: e.clientX, clientY: e.clientY })); }); return; }
-  if (view !== 'pins' || e.target.closest('button,label,#wx')) { G = null; return; }
+  const r = e.target.closest('.row,.fi'); if (r) { G = { id: e.pointerId, row: r, x: e.clientX, y: e.clientY }; holdOn(e, e => { if (r.oncontextmenu) r.oncontextmenu(new MouseEvent('contextmenu', { clientX: e.clientX, clientY: e.clientY })); }); return; }
+  if (view !== 'pins' || e.target.closest('button,label,#wx,#folder')) { G = null; return; }
   G = { id: e.pointerId, x: e.clientX, y: e.clientY, s: scroll, at: performance.now(), ly: e.clientY, v: 0 };
   holdOn(e, e => popup(e, [['Customize', () => openPanel(true)], ['Set as home screen', () => swell.call('home')], ['Set as live wallpaper', () => swell.call('wallpaper')], null, ['Android wallpapers', () => swell.call('wallpapers')]]));
 });
 addEventListener('pointermove', e => {
   if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
   if (!G.mode) { if (Math.hypot(dx, dy) < 9) return; stopHold(); if (G.row) { G = G.held ? G : null; return; } if (G.held) { if (!G.t) return; ctx.hidden = true; const t = G.t, p = local(e); t.ox = p.x - t.x; t.oy = p.y - t.y; t.drag = true; t.e.classList.add('drag'); G.mode = 'drag'; } else G.mode = 'scroll'; }
+  if (G.mode === 'drag') { const o = joins(G.t); if (o !== aim) { if (aim) aim.e.classList.remove('aim'); aim = o; if (o) o.e.classList.add('aim'); } }
   if (G.mode === 'scroll') { const n = performance.now(); G.v = G.v * .5 + (G.ly - e.clientY) / Math.max(4, n - G.at) * 500; G.at = n; G.ly = e.clientY; scroll = clamp(G.s - dy, 0, scrollMax); }
 });
 const lift = e => {
   mouse.x = mouse.y = toys.mx = toys.my = -999; if (scene) scene.wetMouse = null; if (!G || e.pointerId !== G.id) return; const g = G, t = g.t, up = e.type === 'pointerup'; stopHold(); G = null;
-  if (g.mode === 'drag') { t.drag = false; t.e.classList.remove('drag'); drop(t, local(e)); return; }
+  if (g.mode === 'drag') { t.drag = false; t.e.classList.remove('drag'); if (aim) aim.e.classList.remove('aim'); aim = null; const o = up && joins(t); if (o) { eat = performance.now(); join(t, o); } else drop(t, local(e)); return; }
   if (g.mode === 'scroll') { const dy = e.clientY - g.y, dx = Math.abs(e.clientX - g.x); if (up && dy < -80 && -dy > dx * 1.5 && g.s >= scrollMax - 1) { show('all'); return; } if (up && dy > 80 && dy > dx * 1.5 && g.s <= 0) { openSearch(); return; } if (performance.now() - g.at < 60) fling = clamp(g.v, -3200, 3200); return; }
-  if (t && up && !g.held) launch(t.a);
+  // the tap that follows would land on whatever has just opened under the finger
+  if (t && up && !g.held) { eat = performance.now(); launch(t.a); }
 };
 addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
 // let go after a long press: that was not a tap
 addEventListener('click', e => { if (eat && !ctx.contains(e.target) && performance.now() - eat < 5000) { e.preventDefault(); e.stopPropagation(); } eat = 0; }, true);
 addEventListener('pointerdown', () => { eat = 0; }, true);
 addEventListener('contextmenu', e => { if (e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }, true);
-{ const was = moveIcons; moveIcons = dt => { if (fling) { scroll = clamp(scroll + fling * dt, 0, scrollMax); fling *= Math.exp(-dt * 3.2); if (Math.abs(fling) < 12) fling = 0; } return was(dt); }; }
+{ const was = moveIcons; moveIcons = dt => { if (fling) { scroll = clamp(scroll + fling * dt, 0, scrollMax); fling *= Math.exp(-dt * 3.2); if (Math.abs(fling) < 12) fling = 0; } const p = S.push; if (G && G.mode === 'drag') S.push = 0; /* the others hold still to be dropped on */ const r = was(dt); S.push = p; return r; }; }
 function drop(t, c) {
   const col = clamp(Math.floor((c.x - grid.x0 + grid.gx / 2) / (grid.tw + grid.gx)), 0, grid.cols - 1), row = Math.max(0, Math.floor((c.y + scroll - grid.top - 4) / (grid.th + S.gapY))), to = Math.min(tiles.length - 1, row * grid.cols + col);
   if (S.motion !== 'drift' || !S.sway) { tiles.splice(tiles.indexOf(t), 1); tiles.splice(to, 0, t); const on = new Set(tiles.map(x => x.pin.id)); st.pins = [...tiles.map(x => x.pin), ...st.pins.filter(x => !on.has(x.id))]; homes(); save(); }
@@ -59,11 +70,14 @@ function drop(t, c) {
 
 // ---------- what an app's own menu offers ----------
 itemMenu = (e, a, t) => {
+  const dir = t && isDir(t.pin) ? t.pin : null;
+  if (dir) return popup(e, [['Open', () => showFolder(dir)], ['Rename', () => { showFolder(dir); const i = folder.querySelector('.fn'); i.focus(); i.select(); swell.call('keyboard'); }], null, ['Take everything out', () => { const i = st.pins.indexOf(dir); st.pins.splice(i, 1, ...dir.dir.filter(id => !st.pins.some(x => x.id === id)).map(id => ({ id }))); pinsNow(); }]]);
   const pin = (st.pins || []).find(p => p.id === a.id), redo = () => { buildTiles(); save(); if (view === 'pins') show('pins'); }, items = [['Open', () => launch(a)], ['App info', () => swell.call('info', a.id)], null];
   if (pin) {
     items.push(['Unpin', () => { st.pins = st.pins.filter(p => p.id !== a.id); redo(); }], ['Rename', () => { const i = el('input', { value: resolve(pin).name }), done = () => { pin.name = i.value.trim() || undefined; ctx.hidden = true; redo(); }; i.onkeydown = k => { k.stopPropagation(); if (k.key === 'Enter') done(); }; popup(e, [{ node: el('div', { className: 'rn' }, i) }, ['Save name', done]]); i.focus(); i.select(); swell.call('keyboard'); }, true], ['Change icon', async () => { const p = await swell.call('pick', 'image'); if (p) { pin.icon = p; redo(); } }]);
     if (pin.icon) items.push(['Use original icon', () => { delete pin.icon; redo(); }]);
-  } else items.push(['Pin', () => { (st.pins ||= []).push({ id: a.id }); redo(); toast(a.name + ' is pinned.'); }]);
+  } else if (openDir) { const p = openDir; items.push(['Move out of folder', () => outOfFolder(p, a.id)]); } else items.push(['Pin', () => { (st.pins ||= []).push({ id: a.id }); redo(); toast(a.name + ' is pinned.'); }]);
+  if (!openDir) items.push(['Put in a folder', () => folderMenu(e, a), true]);
   if (!a.sys) items.push(['Uninstall', () => swell.call('uninstall', a.id)]);
   popup(e, items);
 };
@@ -78,7 +92,7 @@ itemMenu = (e, a, t) => {
 { const was = renderPanel; renderPanel = () => { was(); if (tab !== 'Phone') return; $('#pbody').prepend(el('h2', { textContent: 'Use Deskworks as' }), el('div', { className: 'btns' }, el('button', { className: 'btn', textContent: 'Home screen', onclick: () => swell.call('home') }), el('button', { className: 'btn', textContent: 'Live wallpaper', onclick: () => swell.call('wallpaper') })), el('p', { className: 'hint', textContent: 'The live wallpaper shows the same scene and toys behind any home screen.' })); }; }
 
 // ---------- Back and Home ----------
-swell.on('back', () => { if (!ctx.hidden) ctx.hidden = true; else if (panelOpen) openPanel(false); else if (view !== 'pins') { q.value = ''; find(false); q.blur(); show('pins'); } });
-swell.on('home', () => { ctx.hidden = true; if (panelOpen) openPanel(false); q.value = ''; find(false); q.blur(); if (view !== 'pins') show('pins'); scroll = 0; });
+swell.on('back', () => { if (!ctx.hidden) ctx.hidden = true; else if (!folder.hidden) closeFolder(); else if (panelOpen) openPanel(false); else if (view !== 'pins') { q.value = ''; find(false); q.blur(); show('pins'); } });
+swell.on('home', () => { ctx.hidden = true; closeFolder(); if (panelOpen) openPanel(false); q.value = ''; find(false); q.blur(); if (view !== 'pins') show('pins'); scroll = 0; });
 // back from choosing a picture: the sheet it was chosen from is still there
 { let was = false; swell.on('close', () => { was = panelOpen; }); swell.on('open', m => { if (m.keep && was) openPanel(true); }); }

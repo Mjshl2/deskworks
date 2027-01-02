@@ -11,6 +11,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -96,6 +97,7 @@ public final class MainActivity extends Activity implements Page.Host {
         f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         registerReceiver(packages, f);
+        if (b == null) firstStart();
     }
 
     private void addPage() {
@@ -269,7 +271,7 @@ public final class MainActivity extends Activity implements Page.Host {
                 main.post(this::askHome);
                 return null;
             case "wallpaper":
-                go(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(this, SceneWallpaper.class)), "Live wallpaper");
+                main.post(() -> askWallpaper(this));
                 return null;
             case "wallpapers":
                 go(Intent.createChooser(new Intent(Intent.ACTION_SET_WALLPAPER), null), "Wallpapers");
@@ -346,6 +348,36 @@ public final class MainActivity extends Activity implements Page.Host {
         }
     }
 
+    private boolean setup; // the questions of the first start are being asked
+
+    /** Android lets nobody become the home screen or the wallpaper unasked. So the first start asks for both, once; after that they stay, also over a restart. */
+    private void firstStart() {
+        SharedPreferences p = getSharedPreferences("app", MODE_PRIVATE);
+        if (p.getBoolean("asked", false)) return;
+        p.edit().putBoolean("asked", true).apply();
+        RoleManager r = getSystemService(RoleManager.class);
+        if (r != null && r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) {
+            setup = true;
+            go(0, ROLE, r.createRequestRoleIntent(RoleManager.ROLE_HOME));
+        } else {
+            askWallpaper(this);
+        }
+    }
+
+    /** Android's own preview of the wallpaper, with its button to set it. */
+    static void askWallpaper(Activity a) {
+        ComponentName us = new ComponentName(a, SceneWallpaper.class);
+        try {
+            a.startActivity(new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER).putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, us));
+        } catch (ActivityNotFoundException | SecurityException e) {
+            try {
+                a.startActivity(new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER));
+            } catch (ActivityNotFoundException | SecurityException none) {
+                Toast.makeText(a, "This phone doesn't offer live wallpapers.", Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
     private void askHome() {
         RoleManager r = getSystemService(RoleManager.class);
         if (r != null && r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) go(0, ROLE, r.createRequestRoleIntent(RoleManager.ROLE_HOME));
@@ -357,7 +389,11 @@ public final class MainActivity extends Activity implements Page.Host {
         returning = true;
         Uri u = result == RESULT_OK && i != null ? i.getData() : null;
         int id = asked;
-        if (code == ROLE) return;
+        if (code == ROLE) {
+            if (setup) askWallpaper(this);
+            setup = false;
+            return;
+        }
         new Thread(() -> {
             Object out = null;
             try {

@@ -1,12 +1,15 @@
 package io.github.mjshl2.deskworks;
 
 import android.app.Presentation;
+import android.app.WallpaperManager;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.service.wallpaper.WallpaperService;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -48,7 +51,8 @@ public final class SceneWallpaper extends WallpaperService {
         private Presentation window;
         private Page page;
         private boolean ready, visible;
-        private float downX, downY;
+        private float lastX, lastY;
+        private long tapped;
         private final Runnable weather = new Runnable() {
             @Override public void run() {
                 new Thread(() -> {
@@ -159,21 +163,33 @@ public final class SceneWallpaper extends WallpaperService {
             return null;
         }
 
-        // a tap plays with the scene; a swipe between home screens does not
+        /** what: "tap" where a finger comes down, "stir" where it goes from there. In the phone's own pixels. */
+        private void touch(String what, float x, float y) {
+            if (!ready || page == null) return;
+            float d = getResources().getDisplayMetrics().density;
+            lastX = x;
+            lastY = y;
+            try {
+                page.send(what, new JSONArray().put(x / d).put(y / d));
+            } catch (JSONException ignored) {
+                // never for a finite number
+            }
+        }
+
         @Override public void onTouchEvent(MotionEvent e) {
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                downX = e.getX();
-                downY = e.getY();
-            }
-            float d = getResources().getDisplayMetrics().density;
-            if (e.getActionMasked() == MotionEvent.ACTION_UP && ready && page != null && Math.hypot(e.getX() - downX, e.getY() - downY) < 14 * d) {
-                try {
-                    page.send("tap", new JSONArray().put(e.getX() / d).put(e.getY() / d));
-                } catch (JSONException ignored) {
-                    // never for a finite number
-                }
+                tapped = SystemClock.uptimeMillis();
+                touch("tap", e.getX(), e.getY());
+            } else if (e.getActionMasked() == MotionEvent.ACTION_MOVE && Math.hypot(e.getX() - lastX, e.getY() - lastY) > 34 * getResources().getDisplayMetrics().density) {
+                touch("stir", e.getX(), e.getY());
             }
             super.onTouchEvent(e);
+        }
+
+        /** Some home screens keep the touches and only tell the wallpaper that there was a tap. */
+        @Override public Bundle onCommand(String action, int x, int y, int z, Bundle extras, boolean wanted) {
+            if (WallpaperManager.COMMAND_TAP.equals(action) && SystemClock.uptimeMillis() - tapped > 700) touch("tap", x, y);
+            return super.onCommand(action, x, y, z, extras, wanted);
         }
     }
 }

@@ -1,4 +1,4 @@
 <wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/wallpaper_about"
     android:settingsActivity="io.github.mjshl2.deskworks.MainActivity"
-    android:thumbnail="@mipmap/ic_launcher" />
+    android:thumbnail="@drawable/wallpaper_thumb" />
